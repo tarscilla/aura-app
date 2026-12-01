@@ -1,5 +1,5 @@
-
 import 'dart:io';
+import 'favoritos_page.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -359,7 +359,7 @@ class _PerfilPageState extends State<PerfilPage> {
     }
 
     return Image.asset(
-      '/assets/images/avatar.png',
+      'assets/images/avatar.png',
       width: size,
       height: size,
       fit: BoxFit.cover,
@@ -544,6 +544,20 @@ class _PerfilPageState extends State<PerfilPage> {
                   titulo: 'Privacidade e segurança',
                   descricao: 'Gerencie as informações da sua conta',
                   onTap: _abrirPrivacidade,
+                ),
+
+                _buildOpcao(
+                  icone: Icons.favorite_outline,
+                  titulo: 'Meus favoritos',
+                  descricao: 'Veja os produtos que você salvou',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const FavoritosPage(),
+                      ),
+                    );
+                  },
                 ),
 
                 _buildOpcao(

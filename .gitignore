@@ -1,4 +1,4 @@
-# Ambiente virtual Python
+git add .gitignore backend/main.py backend/recomendacoes.py backend/dados/cosmetics/catalogo_cosmeticos.csv backend/dados/cosmetics/regras_apriori.csv my_app/android/app/src/main/AndroidManifest.xml my_app/lib/pages/home_page.dart my_app/lib/pages/perfil_page.dart my_app/lib/pages/favoritos_page.dart my_app/lib/pages/recomendacoes_page.dart my_app/lib/services/favoritos_service.dart my_app/lib/services/recomendacao_service.dart my_app/lib/widgets/recomendacoes_card.dart my_app/pubspec.yaml my_app/pubspec.lock# Ambiente virtual Python
 backend/.venv/
 
 # Arquivos temporários Python
@@ -7,3 +7,6 @@ __pycache__/
 
 # Arquivos de configuração local
 .env
+# Bases brutas utilizadas na minera��o de dados
+backend/dados/cosmetics/2019-*.csv
+backend/dados/olist/*.csv

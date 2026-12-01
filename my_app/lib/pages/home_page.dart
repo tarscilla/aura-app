@@ -4,7 +4,10 @@ import "package:flutter/material.dart";
 import "../theme/app_colors.dart";
 import "../widgets/aura_background.dart";
 import "../widgets/aura_buttons.dart";
+import "../widgets/recomendacoes_card.dart";
 import "perfil_page.dart";
+import "favoritos_page.dart";
+import "recomendacoes_page.dart";
 
 const int _metaAgua = 8;
 const int _metaSonoMin = 8 * 60;
@@ -152,6 +155,18 @@ class HomePage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 28),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const RecomendacoesPage(),
+                          ),
+                        );
+                      },
+                      child: const RecomendacoesCard(),
+                    ),
+                    const SizedBox(height: 28),
                     const Text(
                       "Acesso Rápido",
                       style: TextStyle(
@@ -200,9 +215,10 @@ class HomePage extends StatelessWidget {
                           ),
                           texto: "Favoritos",
                           aoTocar: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Em breve: favoritos."),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const FavoritosPage(),
                               ),
                             );
                           },
