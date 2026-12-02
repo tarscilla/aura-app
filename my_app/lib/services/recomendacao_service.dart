@@ -14,12 +14,18 @@ class RecomendacaoService {
 
     String tipoPele = '';
     String tipoCabelo = '';
+    List<String> favoritosIds = [];
 
     if (usuario != null) {
-      final documento = await FirebaseFirestore.instance
+      final usuarioRef = FirebaseFirestore.instance
           .collection('usuarios')
-          .doc(usuario.uid)
-          .get();
+          .doc(usuario.uid);
+
+      final documento = await usuarioRef.get();
+
+      // IDs desconhecidos pela API são ignorados nas regras
+      final favoritos = await usuarioRef.collection('favoritos').get();
+      favoritosIds = favoritos.docs.map((d) => d.id).toList();
 
       final dados = documento.data() ?? {};
 
@@ -36,7 +42,7 @@ class RecomendacaoService {
           body: jsonEncode({
             'tipo_pele': tipoPele,
             'tipo_cabelo': tipoCabelo,
-            'produtos_comprados': ['5759491'],
+            'produtos_comprados': favoritosIds,
           }),
         )
         .timeout(const Duration(seconds: 20));

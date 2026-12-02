@@ -203,6 +203,11 @@ class _RecomendacoesCardState extends State<RecomendacoesCard> {
 
       setState(() {
         _favoritos.add(chave);
+
+        // favoritou um produto da mineração: recarrega as recomendações
+        if (chave.startsWith('apriori-')) {
+          _dados = RecomendacaoService().buscarDados();
+        }
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -552,6 +557,9 @@ class _RecomendacoesCardState extends State<RecomendacoesCard> {
         ? nome
         : 'Produto $id';
 
+    final descricao = produto['descricao']?.toString() ?? '';
+    final chave = 'apriori-$id';
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
@@ -563,17 +571,10 @@ class _RecomendacoesCardState extends State<RecomendacoesCard> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: const Icon(
-              Icons.auto_awesome,
-              color: AppColors.primaryDark,
-            ),
+          _imagem(
+            produto['imagem']?.toString(),
+            width: 70,
+            height: 70,
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -599,13 +600,25 @@ class _RecomendacoesCardState extends State<RecomendacoesCard> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                if (descricao.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    descricao,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.subtitle,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 7),
                 Wrap(
                   spacing: 12,
                   runSpacing: 5,
                   children: [
                     Text(
-                      'Compras: ${produto['purchases'] ?? 0}',
+                      'Avaliações positivas: ${produto['purchases'] ?? 0}',
                       style: const TextStyle(
                         color: AppColors.subtitle,
                         fontSize: 10,
@@ -628,6 +641,33 @@ class _RecomendacoesCardState extends State<RecomendacoesCard> {
                   ],
                 ),
               ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Adicionar aos favoritos',
+            visualDensity: VisualDensity.compact,
+            onPressed: _favoritos.contains(chave)
+                ? null
+                : () => _favoritar(
+                      {
+                        'id': id,
+                        'nome': nomeExibido,
+                        'marca': produto['brand']?.toString() ??
+                            produto['marca']?.toString() ??
+                            '',
+                        'descricao': descricao,
+                        'imagem': produto['imagem'],
+                        'preco_brl': null,
+                      },
+                      chave,
+                    ),
+            icon: Icon(
+              _favoritos.contains(chave)
+                  ? Icons.favorite
+                  : Icons.favorite_border,
+              color: _favoritos.contains(chave)
+                  ? const Color(0xFFAD1457)
+                  : AppColors.primaryDark,
             ),
           ),
         ],
@@ -697,7 +737,7 @@ class _RecomendacoesCardState extends State<RecomendacoesCard> {
             const Divider(color: AppColors.fieldBorder),
             _titulo('Recomendações inteligentes — Apriori'),
             const Text(
-              'Associações identificadas a partir dos padrões de compras da base de dados.',
+              'Produtos que as mesmas usuárias costumam avaliar bem juntos, identificados na base de dados.',
               style: TextStyle(
                 color: AppColors.subtitle,
                 fontSize: 11,
@@ -706,7 +746,7 @@ class _RecomendacoesCardState extends State<RecomendacoesCard> {
             const SizedBox(height: 10),
             if (apriori.isEmpty)
               const Text(
-                'Nenhuma associação encontrada na base de compras.',
+                'Nenhuma associação encontrada na base de avaliações.',
                 style: TextStyle(
                   color: AppColors.subtitle,
                   fontSize: 12,

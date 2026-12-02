@@ -9,6 +9,7 @@ from imagens import preencher_imagens
 PASTA_DADOS = Path(__file__).resolve().parent / "dados" / "cosmetics"
 ARQUIVO_REGRAS = PASTA_DADOS / "regras_apriori.csv"
 ARQUIVO_CATALOGO = PASTA_DADOS / "catalogo_cosmeticos.csv"
+ARQUIVO_ENRIQUECIMENTO = PASTA_DADOS / "enriquecimento_produtos.csv"
 
 
 PRODUTOS = [
@@ -81,6 +82,90 @@ PRODUTOS = [
         "cabelo": ["ondulado"],
         "descricao": "Página da linha de finalizadores com opções para cabelos ondulados.",
         "motivo": "A marca apresenta opções específicas para cabelos ondulados.",
+    },
+    {
+        "id": "cerave-locao-facial-hidratante-drogasil",
+        "nome": "Loção Facial Hidratante 52ml",
+        "marca": "CeraVe",
+        "loja": "Drogasil",
+        "preco_brl": None,
+        "url_compra": "https://www.drogasil.com.br/cerave-locao-facial-hidratante-52ml-821850.html",
+        "imagem": None,
+        "categoria": "Hidratante facial",
+        "pele": ["normal", "seca"],
+        "cabelo": [],
+        "descricao": "Loção facial leve, com ceramidas e ácido hialurônico, sem perfume.",
+        "motivo": "Desenvolvida para peles normais a secas: hidrata sem obstruir os poros e ajuda a restaurar a barreira da pele.",
+    },
+    {
+        "id": "lola-meu-cacho-minha-vida-drogasil",
+        "nome": "Creme de Pentear Meu Cacho Minha Vida 500g",
+        "marca": "Lola Cosmetics",
+        "loja": "Drogasil",
+        "preco_brl": None,
+        "url_compra": "https://www.drogasil.com.br/lola-cosmetics-meu-cacho-minha-vida-creme-de-pentear-500g-676876.html",
+        "imagem": None,
+        "categoria": "Creme para pentear",
+        "pele": [],
+        "cabelo": ["cacheado", "crespo"],
+        "descricao": "Creme multifuncional que desembaraça, hidrata e ajuda a definir os cachos.",
+        "motivo": "Feito para cabelos cacheados e crespos; também pode ser usado nos dias seguintes para reativar os cachos.",
+    },
+    {
+        "id": "lola-cachinho-feliz-chocolate-drogasil",
+        "nome": "Cachinho Feliz Chocolate Creme de Pentear 450g",
+        "marca": "Lola Cosmetics",
+        "loja": "Drogasil",
+        "preco_brl": None,
+        "url_compra": "https://www.drogasil.com.br/lola-cosmetics-cachinho-feliz-chocolate-creme-de-pentear-450g-1409429.html",
+        "imagem": None,
+        "categoria": "Creme para pentear",
+        "pele": [],
+        "cabelo": ["cacheado", "crespo"],
+        "descricao": "Creme de pentear que nutre, suaviza e fortalece os cachos.",
+        "motivo": "Desenvolvido para cabelos cacheados com curvaturas de 3B a 4C.",
+    },
+    {
+        "id": "elseve-liso-dos-sonhos-drogasil",
+        "nome": "Creme para Pentear Liso dos Sonhos 250ml",
+        "marca": "L'Oréal Paris Elseve",
+        "loja": "Drogasil",
+        "preco_brl": None,
+        "url_compra": "https://www.drogasil.com.br/elseve-creme-para-pentear-liso-dos-sonhos-250ml-1227102.html",
+        "imagem": None,
+        "categoria": "Creme para pentear",
+        "pele": [],
+        "cabelo": ["liso"],
+        "descricao": "Creme para pentear sem enxágue que ajuda a controlar o frizz em fios lisos.",
+        "motivo": "Indicado para cabelos lisos e com frizz.",
+    },
+    {
+        "id": "seda-liso-perfeito-drogasil",
+        "nome": "Creme para Pentear Cocriações Liso Perfeito 300ml",
+        "marca": "Seda",
+        "loja": "Drogasil",
+        "preco_brl": None,
+        "url_compra": "https://www.drogasil.com.br/creme-para-pentear-seda-cocriacoes-liso-perfeito-300ml-665752.html",
+        "imagem": None,
+        "categoria": "Creme para pentear",
+        "pele": [],
+        "cabelo": ["liso"],
+        "descricao": "Creme com tecnologia seladora de lisos e proteína de seda, que alinha os fios.",
+        "motivo": "Desenvolvido para cabelos lisos, naturais ou alisados, e pode ser usado diariamente.",
+    },
+    {
+        "id": "salonline-hidra-nutricao-drogasil",
+        "nome": "Creme de Pentear Hidra Nutrição Intensa Óleo de Coco 1L",
+        "marca": "Salon Line",
+        "loja": "Drogasil",
+        "preco_brl": None,
+        "url_compra": "https://www.drogasil.com.br/salon-line-creme-de-pentear-hidra-nutricao-intensa-oleo-de-coco-vegano-cabelos-lisos-ondulados-cacheados-e-crespos-1-l-863293.html",
+        "imagem": None,
+        "categoria": "Creme para pentear",
+        "pele": [],
+        "cabelo": ["liso", "ondulado", "cacheado", "crespo"],
+        "descricao": "Creme de pentear vegano com óleo de coco que hidrata e nutre os fios.",
+        "motivo": "Indicado para todos os tipos de cabelo: liso, ondulado, cacheado e crespo.",
     },
 ]
 
@@ -177,8 +262,35 @@ def carregar_catalogo():
     return catalogo
 
 
+def carregar_enriquecimento():
+    """Nome, descrição e imagem dos produtos do Kaggle (a base original não tem)."""
+    if not ARQUIVO_ENRIQUECIMENTO.exists():
+        return {}
+
+    dados = pd.read_csv(ARQUIVO_ENRIQUECIMENTO, dtype=str).fillna("")
+    resultado = {}
+
+    for _, linha in dados.iterrows():
+        produto_id = str(linha.get("product_id", "")).strip()
+        nome = str(linha.get("nome", "")).strip()
+        descricao = str(linha.get("descricao", "")).strip()
+
+        if not (produto_id and nome and descricao):
+            continue
+
+        resultado[produto_id] = {
+            "nome": nome,
+            "descricao": descricao,
+            "imagem": str(linha.get("imagem_url", "")).strip(),
+            "url_compra": str(linha.get("url_compra", "")).strip(),
+        }
+
+    return resultado
+
+
 regras = carregar_regras()
 catalogo = carregar_catalogo()
+enriquecimento = carregar_enriquecimento()
 
 
 def buscar_produtos_por_perfil(tipo_pele, tipo_cabelo):
@@ -245,13 +357,19 @@ def buscar_recomendacoes_apriori(produtos_comprados=None):
 
     for produto_id in ordenados:
         dados = catalogo.get(produto_id)
+        extra = enriquecimento.get(produto_id)
 
         if dados is None:
+            continue
+
+        # com a tabela de enriquecimento, só recomenda produtos com nome e descrição
+        if enriquecimento and extra is None:
             continue
 
         resultado.append(
             {
                 **dados,
+                **(extra or {}),
                 "id": produto_id,
                 "marca": dados["brand"],
                 "preco": dados["price"],
@@ -261,7 +379,34 @@ def buscar_recomendacoes_apriori(produtos_comprados=None):
             }
         )
 
-    return resultado
+    # fallback: sem regra aplicável, usa os produtos mais comprados
+    if not resultado:
+        populares = sorted(
+            (
+                p for p in catalogo.values()
+                if p["product_id"] not in comprados
+                and (not enriquecimento or p["product_id"] in enriquecimento)
+            ),
+            key=lambda p: p["purchases"],
+            reverse=True,
+        )[:10]
+
+        resultado = [
+            {
+                **p,
+                **enriquecimento.get(p["product_id"], {}),
+                "id": p["product_id"],
+                "marca": p["brand"],
+                "preco": p["price"],
+                "lift": None,
+                "confidence": None,
+                "support": None,
+            }
+            for p in populares
+        ]
+
+    # imagem pela página de compra (og:image), quando só houver url_compra
+    return preencher_imagens(resultado)
 
 
 def recomendar_produtos(

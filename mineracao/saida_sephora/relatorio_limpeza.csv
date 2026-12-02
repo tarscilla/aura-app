@@ -1,0 +1,8 @@
+etapa,registros_antes,registros_depois,obs
+produtos do tema (Skincare e Hair),8494,3884,"Hair, Skincare"
+avaliações lidas,1094411,1094411,
+nulos em campos essenciais removidos,1094411,1094411,"author_id, product_id, rating"
+notas fora de 1-5 removidas,1094411,1094411,
+avaliações de produtos fora do tema removidas,1094411,1094411,
+duplicidades (usuária+produto) removidas,1094411,1088886,fica a avaliação mais recente
+tipo de pele padronizado (ausente mantido explícito),1088886,1088886,10.1% sem tipo de pele
