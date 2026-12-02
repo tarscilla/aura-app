@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from imagens import preencher_imagens
+
 
 PASTA_DADOS = Path(__file__).resolve().parent / "dados" / "cosmetics"
 ARQUIVO_REGRAS = PASTA_DADOS / "regras_apriori.csv"
@@ -10,19 +12,19 @@ ARQUIVO_CATALOGO = PASTA_DADOS / "catalogo_cosmeticos.csv"
 
 
 PRODUTOS = [
-    {
-        "id": "eucerin-oil-control-drogasil",
-        "nome": "Protetor Solar Facial Oil Control FPS 60",
-        "marca": "Eucerin",
+        {
+        "id": "cerave-oil-control-drogasil",
+        "nome": "Loção Hidratante Facial Oil Control 52g",
+        "marca": "CeraVe",
         "loja": "Drogasil",
         "preco_brl": None,
-        "url_compra": "https://www.drogasil.com.br/eucerin-sun-protetor-solar-facial-gel-creme-oil-control-fps60.html",
-        "imagem": None,
-        "categoria": "Protetor solar facial",
+        "url_compra": "https://www.drogasil.com.br/cerave-locao-facial-oil-control-52g-1073919.html",
+        "imagem": "https://cdn.gbmedia.com.br/images/w_1500,f_webp,fl_progressive,q_auto:eco,w_800/v1/imagens/product/83131/02573f81-9799-4baa-8a1e-0a4d383744ad-cerave-rosto-e-corpo-locao-hidratante-200ml.png",
+        "categoria": "Hidratante facial",
         "pele": ["oleosa", "mista"],
         "cabelo": [],
-        "descricao": "Protetor solar facial com controle de oleosidade e toque seco.",
-        "motivo": "Indicado para peles oleosas e com tendência à acne.",
+        "descricao": "Hidratante facial ultraleve com 3 ceramidas essenciais, niacinamida e ácido hialurônico.",
+        "motivo": "Indicado para peles mistas a oleosas: ajuda a absorver o excesso de oleosidade e deixa acabamento matte.",
     },
     {
         "id": "eucerin-oil-control-oficial",
@@ -59,7 +61,7 @@ PRODUTOS = [
         "loja": "Lola Cosmetics",
         "preco_brl": None,
         "url_compra": "https://www.lolacosmetics.com.br/products/ondulados-creme-texturizador-450g",
-        "imagem": None,
+        "imagem": "https://www.lolacosmetics.com.br/cdn/shop/files/11048006_5bc05f5c-2e85-46fd-9d42-d404dd2d81f1.png?v=1790264205&width=1080",
         "categoria": "Creme para pentear",
         "pele": [],
         "cabelo": ["ondulado"],
@@ -73,7 +75,7 @@ PRODUTOS = [
         "loja": "Salon Line",
         "preco_brl": None,
         "url_compra": "https://www.salonline.com.br/creme-para-pentear-finalizador",
-        "imagem": None,
+        "imagem": "https://cdn.gbmedia.com.br/images/w_1500,f_webp,fl_progressive,q_auto:eco,w_800/v1/imagens/products/76565/76565_a.png",
         "categoria": "Creme para pentear",
         "pele": [],
         "cabelo": ["ondulado"],
@@ -202,7 +204,7 @@ def buscar_produtos_por_perfil(tipo_pele, tipo_cabelo):
         if combina_pele or combina_cabelo:
             encontrados.append(produto.copy())
 
-    return encontrados
+    return preencher_imagens(encontrados)
 
 
 def buscar_recomendacoes_apriori(produtos_comprados=None):

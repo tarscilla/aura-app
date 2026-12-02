@@ -1,10 +1,13 @@
-﻿import 'dart:convert';
+﻿import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class RecomendacaoService {
-  static const String _url = 'http://10.0.2.2:8000/recomendacoes';
+    static const String _url = kIsWeb
+      ? 'http://localhost:8000/recomendacoes'
+      : 'http://10.0.2.2:8000/recomendacoes';
 
   Future<Map<String, dynamic>> buscarDados() async {
     final usuario = FirebaseAuth.instance.currentUser;
