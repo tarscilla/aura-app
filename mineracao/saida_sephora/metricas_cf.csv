@@ -1,0 +1,4 @@
+metodo,precision@5,recall@5,hit_rate@5,ndcg@5,usuarias_avaliadas
+popularidade,0.0145,0.032,0.066,0.0305,2000
+usuario,0.0912,0.3171,0.4045,0.2975,2000
+item,0.1195,0.4172,0.519,0.4034,2000

@@ -68,7 +68,7 @@ K_REGRAS = 3
 # Filtragem colaborativa
 TOP_PRODUTOS_CF = 1000
 MIN_POSITIVAS_USUARIA = 5
-MAX_USUARIAS_CF = 5000
+MAX_USUARIAS_CF = 2000
 K = 5
 
 # Populares por tipo de pele
@@ -215,7 +215,13 @@ def minerar(cestas_itens, min_sup):
                 m[r, pos[p]] = True
     oh = pd.DataFrame(m, columns=frequentes)
     oh = oh[oh.sum(axis=1) >= 2]
-    freq = apriori(oh, min_support=min_sup, use_colnames=True, max_len=3)
+    freq = apriori(
+    oh,
+    min_support=min_sup,
+    use_colnames=True,
+    max_len=3,
+    low_memory=True
+    )
     if freq.empty:
         return pd.DataFrame()
     try:
@@ -271,16 +277,43 @@ def avaliar_apriori(cestas):
 # ----------------------------------------------------------------------
 # 4. FILTRAGEM COLABORATIVA
 # ----------------------------------------------------------------------
+
 def montar_matriz(rev):
-    pos = rev[rev["rating"] >= NOTA_POSITIVA]
-    top = pos["product_id"].value_counts().head(TOP_PRODUTOS_CF).index
+    pos = rev[rev["rating"] >= NOTA_POSITIVA].copy()
+
+    top = pos["product_id"].value_counts().head(
+        TOP_PRODUTOS_CF
+    ).index
+
     pos = pos[pos["product_id"].isin(top)]
-    val = pos.groupby(["author_id", "product_id"])["rating"].max().unstack(fill_value=0)
-    val = val[(val > 0).sum(axis=1) >= MIN_POSITIVAS_USUARIA]
-    if len(val) > MAX_USUARIAS_CF:
-        val = val.sample(MAX_USUARIAS_CF, random_state=SEED)
-    print(f"[CF] matriz {val.shape[0]} usuárias x {val.shape[1]} produtos | "
-          f"esparsidade {1 - (val.values > 0).mean():.1%}")
+
+    # Identifica primeiro as usuárias com avaliações suficientes
+    contagem = pos.groupby("author_id")["product_id"].nunique()
+
+    elegiveis = contagem[
+        contagem >= MIN_POSITIVAS_USUARIA
+    ].index
+
+    # Limita as usuárias ANTES de construir a matriz
+    if len(elegiveis) > MAX_USUARIAS_CF:
+        elegiveis = pd.Series(elegiveis).sample(
+            n=MAX_USUARIAS_CF,
+            random_state=SEED
+        ).tolist()
+
+    pos = pos[pos["author_id"].isin(elegiveis)]
+
+    # Constrói a matriz somente com as usuárias selecionadas
+    val = pos.groupby(
+        ["author_id", "product_id"]
+    )["rating"].max().unstack(fill_value=0)
+
+    print(
+        f"[CF] matriz {val.shape[0]} usuárias x "
+        f"{val.shape[1]} produtos | "
+        f"esparsidade {1 - (val.values > 0).mean():.1%}"
+    )
+
     return val
 
 
