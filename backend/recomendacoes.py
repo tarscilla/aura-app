@@ -19,7 +19,7 @@ PRODUTOS = [
         "loja": "Drogasil",
         "preco_brl": None,
         "url_compra": "https://www.drogasil.com.br/cerave-locao-facial-oil-control-52g-1073919.html",
-        "imagem": "https://cdn.gbmedia.com.br/images/w_1500,f_webp,fl_progressive,q_auto:eco,w_800/v1/imagens/product/83131/02573f81-9799-4baa-8a1e-0a4d383744ad-cerave-rosto-e-corpo-locao-hidratante-200ml.png",
+        "imagem": "https://cdn.gbmedia.com.br/images/w_1500,f_webp,fl_progressive,q_auto:eco,w_800/v1/imagens/product/MP347584/5510c90f-3090-4419-bc22-f5f8335eca75-mp347584-locao-hidratante-facial-cerave-oil-control-52g.png",
         "categoria": "Hidratante facial",
         "pele": ["oleosa", "mista"],
         "cabelo": [],
